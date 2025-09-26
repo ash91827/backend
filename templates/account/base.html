@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% block account_title %}
+        Account Management - Chef Community
+    {% endblock %}
+{% endblock %}
+
+{% block hero_section %}
+<!-- No hero section for account pages -->
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <!-- Breadcrumb -->
+            {% block account_breadcrumb %}
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    {% block account_breadcrumb_items %}
+                    <li class="breadcrumb-item active">Account</li>
+                    {% endblock %}
+                </ol>
+            </nav>
+            {% endblock %}
+
+            <!-- Page Header -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0">
+                                <i class="fas fa-user-circle me-2"></i>
+                                {% block account_heading %}Account Management{% endblock %}
+                            </h4>
+                        </div>
+                        {% block account_header_actions %}
+                        <!-- Optional header actions can go here -->
+                        {% endblock %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages specific to account pages -->
+            {% if messages %}
+            <div class="messages mb-4">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="fas 
+                            {% if message.tags == 'success' %}fa-check-circle
+                            {% elif message.tags == 'error' %}fa-exclamation-circle
+                            {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                            {% else %}fa-info-circle{% endif %}
+                            me-2"></i>
+                        <div>{{ message }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Account Navigation Sidebar for larger screens -->
+            <div class="row">
+                <div class="col-lg-3 d-none d-lg-block">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Account Settings</h6>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'profile' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                                <i class="fas fa-user me-2"></i>Profile
+                            </a>
+                            <a href="{% url 'account_email' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_email' %}active{% endif %}">
+                                <i class="fas fa-envelope me-2"></i>Email Addresses
+                            </a>
+                            <a href="{% url 'account_change_password' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_change_password' %}active{% endif %}">
+                                <i class="fas fa-key me-2"></i>Change Password
+                            </a>
+                            <a href="{% url 'socialaccount_connections' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'socialaccount_connections' %}active{% endif %}">
+                                <i class="fas fa-link me-2"></i>Social Connections
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    {% if user.is_authenticated %}
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">Quick Stats</h6>
+                        </div>
+                        <div class="card-body">
+                            <small class="text-muted d-block">
+                                <i class="fas fa-calendar me-2"></i>
+                                Member since: {{ user.date_joined|date:"M Y" }}
+                            </small>
+                            {% if user.is_chef %}
+                            <small class="text-muted d-block mt-2">
+                                <i class="fas fa-chef-hat me-2"></i>
+                                Professional Chef
+                            </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="col-lg-9">
+                    <div class="card">
+                        <div class="card-header d-lg-none">
+                            <ul class="nav nav-tabs card-header-tabs">
+                                <li class="nav-item">
+                                    <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'profile' %}">
+                                        <i class="fas fa-user me-1"></i>Profile
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {% if request.resolver_match.url_name == 'account_email' %}active{% endif %}" href="{% url 'account_email' %}">
+                                        <i class="fas fa-envelope me-1"></i>Email
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body">
+                            {% block account_content %}
+                            <!-- Account-specific content goes here -->
+                            {% endblock %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .account-container {
+        min-height: 60vh;
+    }
+    .list-group-item.active {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    .nav-tabs .nav-link.active {
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Mobile navigation tabs functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const navTabs = document.querySelectorAll('.nav-tabs .nav-link');
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                navTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    });
+</script>
+{% endblock %}
